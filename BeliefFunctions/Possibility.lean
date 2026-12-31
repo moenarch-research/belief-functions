@@ -66,13 +66,16 @@ namespace IsPossibility
 
 variable {P : Finset Ω → K}
 
+/-- A weaker proposition is at least as possible. -/
 theorem mono (h : IsPossibility P) : Monotone P := fun A B hAB => by
   have := h.union A B
   rw [union_eq_right.mpr hAB] at this
   exact this ▸ le_max_left _ _
 
+/-- No degree of possibility is negative. -/
 theorem nonneg (h : IsPossibility P) (A : Finset Ω) : 0 ≤ P A := h.empty ▸ h.mono (empty_subset A)
 
+/-- No degree of possibility is greater than 1. -/
 theorem le_one (h : IsPossibility P) (A : Finset Ω) : P A ≤ 1 := h.univ ▸ h.mono (subset_univ A)
 
 /-- Of a proposition and its negation at least one is fully possible. -/

@@ -47,6 +47,7 @@ variable {Ω K : Type*} [Fintype Ω] [DecidableEq Ω] [Field K]
 /-- Dempster's conditioning: combination with the certainty that `E` is the case. -/
 def condition (m : Finset Ω → K) (E : Finset Ω) : Finset Ω → K := combine m (logical E)
 
+/-- Combination with the certainty of `E` moves the mass of each set to its part in `E`. -/
 theorem conj_logical_right (m : Finset Ω → K) (E A : Finset Ω) :
     conj m (logical E) A = ∑ B with B ∩ E = A, m B := by
   rw [conj, sum_filter, Fintype.sum_prod_type, sum_filter]
@@ -94,6 +95,8 @@ theorem pl_condition {m : Finset Ω → K} (hm : ∑ A, m A = 1) (E A : Finset �
 variable [LinearOrder K] [IsStrictOrderedRing K] {m : Finset Ω → K} {E F : Finset Ω}
 
 omit [IsStrictOrderedRing K] in
+/-- A mass function is not in total conflict with the certainty of `E` iff `E` is not entirely
+implausible. -/
 theorem conflict_logical_ne_one_iff (hm : IsMass m) :
     conflict m (logical E) ≠ 1 ↔ pl m E ≠ 0 := by
   rw [← one_sub_conflict_logical hm.sum_eq_one, sub_ne_zero, ne_comm]

@@ -63,19 +63,25 @@ structure IsRankingFunction (ϱ : Set W → ℕ∞) : Prop where
 
 variable {κ : W → ℕ∞} {A B : Set W}
 
+/-- The rank of `A` is at least `n` iff all worlds of `A` have at least the rank `n`. -/
 theorem le_rank {n : ℕ∞} : n ≤ rank κ A ↔ ∀ w ∈ A, n ≤ κ w := le_iInf₂_iff
 
+/-- The rank of a proposition is at most the rank of each of its worlds. -/
 theorem rank_le {w : W} (h : w ∈ A) : rank κ A ≤ κ w := iInf₂_le w h
 
+/-- The impossible proposition has rank `∞`. -/
 @[simp]
 theorem rank_empty (κ : W → ℕ∞) : rank κ ∅ = ⊤ := by simp [rank]
 
+/-- The proposition that is true only in `w` has the rank of `w`. -/
 @[simp]
 theorem rank_singleton (κ : W → ℕ∞) (w : W) : rank κ {w} = κ w := by simp [rank]
 
+/-- The rank of a disjunction is the lesser of the two ranks. -/
 theorem rank_union (κ : W → ℕ∞) (A B : Set W) : rank κ (A ∪ B) = min (rank κ A) (rank κ B) :=
   iInf_union
 
+/-- A weaker proposition has at most the same rank. -/
 theorem rank_anti (κ : W → ℕ∞) (h : A ⊆ B) : rank κ B ≤ rank κ A :=
   le_rank.mpr fun _ hw => rank_le (h hw)
 
@@ -91,9 +97,11 @@ theorem exists_eq_rank (κ : W → ℕ∞) (h : A.Nonempty) : ∃ w ∈ A, κ w 
   rw [sInf_image] at this
   exact this
 
+/-- The certain proposition has rank 0. -/
 theorem IsRanking.rank_univ (h : IsRanking κ) : rank κ Set.univ = 0 :=
   let ⟨w, hw⟩ := h; nonpos_iff_eq_zero.mp (hw ▸ rank_le (Set.mem_univ w))
 
+/-- The ranks of propositions satisfy the laws of a ranking function. -/
 theorem IsRanking.isRankingFunction (h : IsRanking κ) : IsRankingFunction (rank κ) :=
   ⟨h.rank_univ, rank_empty κ, rank_union κ⟩
 
