@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 330" width="440" height="330" font-family="sans-serif" font-size="14" role="img" aria-label="A square divided by the two clues into four rectangles, whose areas are the masses of the combination">
+<rect x="90" y="40" width="240" height="150" fill="var(--accent)" fill-opacity="0.22" stroke="var(--ink)"/>
+<rect x="330" y="40" width="60" height="150" fill="var(--panel)" stroke="var(--ink)"/>
+<rect x="90" y="190" width="240" height="100" fill="var(--panel)" stroke="var(--ink)"/>
+<rect x="330" y="190" width="60" height="100" fill="var(--panel)" stroke="var(--ink)"/>
+<text x="210" y="110" style="text-anchor:middle;fill:var(--ink)">cook</text>
+<text x="210" y="130" style="text-anchor:middle;fill:var(--ink)">12/25</text>
+<text x="360" y="100" style="text-anchor:middle;fill:var(--ink);font-size:12px">cook or</text>
+<text x="360" y="115" style="text-anchor:middle;fill:var(--ink);font-size:12px">gardener</text>
+<text x="360" y="134" style="text-anchor:middle;fill:var(--ink)">3/25</text>
+<text x="210" y="236" style="text-anchor:middle;fill:var(--ink)">butler or cook</text>
+<text x="210" y="256" style="text-anchor:middle;fill:var(--ink)">8/25</text>
+<text x="360" y="236" style="text-anchor:middle;fill:var(--ink);font-size:12px">all three</text>
+<text x="360" y="256" style="text-anchor:middle;fill:var(--ink)">2/25</text>
+<text x="210" y="28" style="text-anchor:middle;fill:var(--soft)">neighbour right: 4/5</text>
+<text x="360" y="28" style="text-anchor:middle;fill:var(--soft)">1/5</text>
+<text x="80" y="104" style="text-anchor:end;fill:var(--soft)">print</text>
+<text x="80" y="121" style="text-anchor:end;fill:var(--soft)">right:</text>
+<text x="80" y="138" style="text-anchor:end;fill:var(--soft)">3/5</text>
+<text x="80" y="245" style="text-anchor:end;fill:var(--soft)">2/5</text>
+<text x="240" y="314" style="text-anchor:middle;fill:var(--soft)">areas are masses</text>
+</svg>

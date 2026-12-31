@@ -1,0 +1,26 @@
+name = "BeliefFunctions"
+version = "0.1.0"
+description = "Dempster–Shafer belief functions, possibility measures and ranking functions"
+keywords = ["logic", "probability", "belief functions", "Dempster-Shafer theory", "ranking theory"]
+homepage = "https://moenarch-research.github.io/belief-functions/"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["BeliefFunctions"]
+testDriver = "BeliefFunctionsTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "BeliefFunctions"
+
+[[lean_lib]]
+name = "BeliefFunctionsTest"
+globs = ["BeliefFunctionsTest.+"]

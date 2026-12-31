@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 210" width="440" height="210" font-family="sans-serif" font-size="14" role="img" aria-label="Belief and plausibility of the three suspects as intervals between 0 and 1">
+<line x1="110" y1="165" x2="410" y2="165" stroke="var(--line)"/>
+<line x1="110" y1="30" x2="110" y2="170" stroke="var(--line)"/><line x1="410" y1="30" x2="410" y2="170" stroke="var(--line)"/>
+<line x1="110" y1="55" x2="230" y2="55" stroke="var(--accent)" stroke-width="9"/>
+<line x1="254" y1="95" x2="410" y2="95" stroke="var(--accent)" stroke-width="9"/>
+<line x1="110" y1="135" x2="170" y2="135" stroke="var(--accent)" stroke-width="9"/>
+<text x="98" y="60" style="text-anchor:end;fill:var(--ink)">butler</text>
+<text x="98" y="100" style="text-anchor:end;fill:var(--ink)">cook</text>
+<text x="98" y="140" style="text-anchor:end;fill:var(--ink)">gardener</text>
+<text x="240" y="60" style="text-anchor:start;fill:var(--ink)">2/5</text>
+<text x="244" y="100" style="text-anchor:end;fill:var(--ink)">12/25</text>
+<text x="180" y="140" style="text-anchor:start;fill:var(--ink)">1/5</text>
+<text x="110" y="188" style="text-anchor:middle;fill:var(--soft)">0</text><text x="410" y="188" style="text-anchor:middle;fill:var(--soft)">1</text>
+<text x="260" y="188" style="text-anchor:middle;fill:var(--soft)">from belief to plausibility</text>
+</svg>
