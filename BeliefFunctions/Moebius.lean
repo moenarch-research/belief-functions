@@ -159,6 +159,7 @@ variable [Fintype Ω]
 theorem subset_inf_iff {ι : Type*} {I : Finset ι} {A : ι → Finset Ω} {B : Finset Ω} :
     B ⊆ I.inf A ↔ ∀ i ∈ I, B ⊆ A i := Finset.le_inf_iff
 
+/-- A point lies in the intersection of the sets `A i` with `i ∈ I` iff it lies in each of them. -/
 theorem mem_inf_iff {ι : Type*} {I : Finset ι} {A : ι → Finset Ω} {ω : Ω} :
     ω ∈ I.inf A ↔ ∀ i ∈ I, ω ∈ A i := by
   rw [← singleton_subset_iff, subset_inf_iff]

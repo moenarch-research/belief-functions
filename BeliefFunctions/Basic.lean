@@ -118,17 +118,22 @@ theorem com_eq_sum_ite [AddCommMonoid K] (m : Finset Ω → K) (A : Finset Ω) :
     com m A = ∑ B, if A ⊆ B then m B else 0 := sum_filter _ _
 
 omit [Fintype Ω] [DecidableEq Ω] in
+/-- The belief in the empty set is the mass of the empty set. -/
 @[simp]
 theorem bel_empty [AddCommMonoid K] (m : Finset Ω → K) : bel m ∅ = m ∅ := by simp [bel]
 
 omit [DecidableEq Ω] in
+/-- The belief in the whole frame is the sum of all masses. -/
 theorem bel_univ [AddCommMonoid K] (m : Finset Ω → K) : bel m univ = ∑ A, m A := by simp [bel]
 
+/-- The empty set has plausibility 0, whatever its mass. -/
 @[simp]
 theorem pl_empty [AddCommMonoid K] (m : Finset Ω → K) : pl m ∅ = 0 := by simp [pl]
 
+/-- The commonality of the empty set is the sum of all masses. -/
 theorem com_empty [AddCommMonoid K] (m : Finset Ω → K) : com m ∅ = ∑ A, m A := by simp [com]
 
+/-- The commonality of the whole frame is its own mass. -/
 @[simp]
 theorem com_univ [AddCommMonoid K] (m : Finset Ω → K) : com m univ = m univ := by
   simp [com, univ_subset_iff, filter_eq']
@@ -155,11 +160,14 @@ section Order
 
 variable [Fintype Ω] [Field K] [LinearOrder K] {m : Finset Ω → K}
 
+/-- The impossible proposition is believed to the degree 0. -/
 theorem IsMass.bel_empty (hm : IsMass m) : bel m ∅ = 0 := by simp [hm.empty]
 
+/-- The certain proposition is believed to the degree 1. -/
 theorem IsMass.bel_univ (hm : IsMass m) : bel m univ = 1 := by
   rw [BeliefFunctions.bel_univ, hm.sum_eq_one]
 
+/-- Focal sets, the sets with a mass other than 0, are not empty. -/
 theorem IsMass.nonempty_of_ne_zero (hm : IsMass m) {B : Finset Ω} (h : m B ≠ 0) : B.Nonempty :=
   ne_empty_iff_nonempty.mp fun hB => h (hB ▸ hm.empty)
 
@@ -179,12 +187,15 @@ variable [DecidableEq Ω]
 theorem IsMass.pl_eq (hm : IsMass m) (A : Finset Ω) : pl m A = 1 - bel m Aᶜ := by
   rw [eq_sub_iff_add_eq, pl_add_bel_compl, hm.sum_eq_one]
 
+/-- Belief in terms of plausibility: `A` is believed as far as its negation is implausible. -/
 theorem IsMass.bel_eq (hm : IsMass m) (A : Finset Ω) : bel m A = 1 - pl m Aᶜ := by
   rw [hm.pl_eq, compl_compl, sub_sub_cancel]
 
+/-- The certain proposition has plausibility 1. -/
 theorem IsMass.pl_univ (hm : IsMass m) : pl m univ = 1 := by
   rw [hm.pl_eq, compl_univ, hm.bel_empty, sub_zero]
 
+/-- The empty set has commonality 1. -/
 theorem IsMass.com_empty (hm : IsMass m) : com m ∅ = 1 := by
   rw [BeliefFunctions.com_empty, hm.sum_eq_one]
 
@@ -192,15 +203,19 @@ end DecidableEq
 
 variable [IsStrictOrderedRing K]
 
+/-- No degree of belief is negative. -/
 theorem IsMass.bel_nonneg (hm : IsMass m) (A : Finset Ω) : 0 ≤ bel m A :=
   sum_nonneg fun B _ => hm.nonneg B
 
+/-- A weaker proposition is believed at least as much. -/
 theorem IsMass.bel_mono (hm : IsMass m) : Monotone (bel m) := fun _ _ h =>
   sum_le_sum_of_subset_of_nonneg (powerset_mono.mpr h) fun B _ _ => hm.nonneg B
 
+/-- No degree of belief is greater than 1. -/
 theorem IsMass.bel_le_one (hm : IsMass m) (A : Finset Ω) : bel m A ≤ 1 :=
   (hm.bel_mono (subset_univ A)).trans_eq hm.bel_univ
 
+/-- The belief in `A` is at least the mass of `A` itself. -/
 theorem IsMass.le_bel (hm : IsMass m) (A : Finset Ω) : m A ≤ bel m A :=
   single_le_sum (fun B _ => hm.nonneg B) (mem_powerset_self A)
 
@@ -220,13 +235,16 @@ theorem IsMass.bel_le_pl (hm : IsMass m) (A : Finset Ω) : bel m A ≤ pl m A :=
       split
       exacts [hm.nonneg B, le_rfl]
 
+/-- No plausibility is negative. -/
 theorem IsMass.pl_nonneg (hm : IsMass m) (A : Finset Ω) : 0 ≤ pl m A :=
   sum_nonneg fun B _ => hm.nonneg B
 
+/-- No plausibility is greater than 1. -/
 theorem IsMass.pl_le_one (hm : IsMass m) (A : Finset Ω) : pl m A ≤ 1 := by
   rw [hm.pl_eq]
   linarith [hm.bel_nonneg Aᶜ]
 
+/-- A weaker proposition is at least as plausible. -/
 theorem IsMass.pl_mono (hm : IsMass m) : Monotone (pl m) := fun A B h => by
   rw [hm.pl_eq, hm.pl_eq]
   linarith [hm.bel_mono (compl_subset_compl.mpr h)]
@@ -247,6 +265,7 @@ section Examples
 
 variable [Fintype Ω] [DecidableEq Ω] [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
+/-- All mass on one nonempty set is a mass function. -/
 theorem isMass_logical {A : Finset Ω} (hA : A.Nonempty) : IsMass (logical A : Finset Ω → K) where
   nonneg B := by unfold logical; split <;> simp
   empty := ite_eq_right hA.ne_empty.symm
@@ -259,40 +278,50 @@ theorem bel_logical (A B : Finset Ω) :
   simp [bel, logical]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- If one is certain of `A` and of nothing more, the sets that meet `A` are fully plausible, and
+the others not at all. -/
 theorem pl_logical (A B : Finset Ω) :
     pl (logical A : Finset Ω → K) B = if (A ∩ B).Nonempty then 1 else 0 := by
   simp [pl, logical]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- If all mass is on `A`, the subsets of `A` have commonality 1, and the other sets 0. -/
 theorem com_logical (A B : Finset Ω) :
     com (logical A : Finset Ω → K) B = if B ⊆ A then 1 else 0 := by
   simp [com, logical]
 
 omit [DecidableEq Ω] [LinearOrder K] [IsStrictOrderedRing K] [Fintype Ω] in
+/-- The probability of the event `{ω}` is the probability of `ω`. -/
 theorem prob_singleton (p : Ω → K) (ω : Ω) : prob p {ω} = p ω := sum_singleton _ _
 
 omit [IsStrictOrderedRing K] [DecidableEq Ω] in
+/-- The whole frame has probability 1. -/
 theorem IsDistribution.prob_univ {p : Ω → K} (hp : IsDistribution p) : prob p univ = 1 := hp.2
 
 omit [Fintype Ω] [LinearOrder K] [IsStrictOrderedRing K] in
+/-- Probabilities of disjoint events add. -/
 theorem prob_union_of_disjoint (p : Ω → K) {A B : Finset Ω} (h : Disjoint A B) :
     prob p (A ∪ B) = prob p A + prob p B := sum_union h
 
 omit [Fintype Ω] [LinearOrder K] [IsStrictOrderedRing K] in
+/-- The probability of `A`, split into the part in `B` and the part outside of `B`. -/
 theorem prob_inter_add_sdiff (p : Ω → K) (A B : Finset Ω) :
     prob p (A ∩ B) + prob p (A \ B) = prob p A := sum_inter_add_sum_sdiff A B p
 
 omit [IsStrictOrderedRing K] in
+/-- The probability of the complement. -/
 theorem IsDistribution.prob_compl {p : Ω → K} (hp : IsDistribution p) (A : Finset Ω) :
     prob p Aᶜ = 1 - prob p A := by
   rw [eq_sub_iff_add_eq', ← hp.prob_univ]
   exact sum_add_sum_compl A p
 
 omit [Fintype Ω] [DecidableEq Ω] in
+/-- No event has a negative probability. -/
 theorem prob_nonneg {p : Ω → K} (hp : 0 ≤ p) (A : Finset Ω) : 0 ≤ prob p A :=
   sum_nonneg fun ω _ => hp ω
 
 omit [Fintype Ω] [DecidableEq Ω] in
+/-- A larger event has at least the same probability. -/
 theorem prob_mono {p : Ω → K} (hp : 0 ≤ p) {A B : Finset Ω} (h : A ⊆ B) : prob p A ≤ prob p B :=
   sum_le_sum_of_subset_of_nonneg h fun ω _ _ => hp ω
 
@@ -306,10 +335,12 @@ theorem sum_ofProb_mul (p : Ω → K) (f : Finset Ω → K) :
   simp [ite_mul]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- The mass of `{ω}` is the probability of `ω`. -/
 theorem ofProb_singleton (p : Ω → K) (ω : Ω) : ofProb p {ω} = p ω := by
   simp [ofProb, filter_eq']
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- For a probability distribution, belief is probability. -/
 theorem bel_ofProb (p : Ω → K) (A : Finset Ω) : bel (ofProb p) A = prob p A := by
   have := sum_ofProb_mul p fun B => if B ⊆ A then 1 else 0
   simp only [mul_ite, mul_one, mul_zero, singleton_subset_iff] at this
@@ -317,6 +348,7 @@ theorem bel_ofProb (p : Ω → K) (A : Finset Ω) : bel (ofProb p) A = prob p A 
   simp
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- For a probability distribution, plausibility is probability. -/
 theorem pl_ofProb (p : Ω → K) (A : Finset Ω) : pl (ofProb p) A = prob p A := by
   have := sum_ofProb_mul p fun B => if (B ∩ A).Nonempty then 1 else 0
   have h (ω : Ω) : (({ω} : Finset Ω) ∩ A).Nonempty ↔ ω ∈ A := by
@@ -326,11 +358,13 @@ theorem pl_ofProb (p : Ω → K) (A : Finset Ω) : pl (ofProb p) A = prob p A :=
   simp
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- The mass function of a probability distribution is Bayesian. -/
 theorem bayesian_ofProb (p : Ω → K) : Bayesian (ofProb p) := by
   intro B hB
   obtain ⟨ω, hω, -⟩ := exists_ne_zero_of_sum_ne_zero hB
   rw [← (mem_filter.mp hω).2, card_singleton]
 
+/-- A probability distribution gives a mass function. -/
 theorem IsDistribution.isMass_ofProb {p : Ω → K} (hp : IsDistribution p) : IsMass (ofProb p) where
   nonneg B := sum_nonneg fun ω _ => hp.nonneg ω
   empty := by simp [ofProb]

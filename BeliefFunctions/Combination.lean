@@ -60,8 +60,10 @@ def conflict (m₁ m₂ : Finset Ω → K) : K :=
 def combine (m₁ m₂ : Finset Ω → K) (A : Finset Ω) : K :=
   if A = ∅ then 0 else conj m₁ m₂ A / (1 - conflict m₁ m₂)
 
+/-- The conjunctive rule puts the conflict on the empty set. -/
 theorem conj_empty (m₁ m₂ : Finset Ω → K) : conj m₁ m₂ ∅ = conflict m₁ m₂ := rfl
 
+/-- Dempster's rule leaves no mass on the empty set. -/
 @[simp]
 theorem combine_empty (m₁ m₂ : Finset Ω → K) : combine m₁ m₂ ∅ = 0 := ite_eq_left rfl
 
@@ -87,9 +89,11 @@ theorem com_conj (m₁ m₂ : Finset Ω → K) (A : Finset Ω) :
   refine sum_congr rfl fun B _ => sum_congr rfl fun C _ => ?_
   by_cases hB : A ⊆ B <;> by_cases hC : A ⊆ C <;> simp [subset_inter_iff, hB, hC]
 
+/-- The conjunctive rule is commutative. -/
 theorem conj_comm (m₁ m₂ : Finset Ω → K) : conj m₁ m₂ = conj m₂ m₁ :=
   com_injective <| funext fun A => by rw [com_conj, com_conj, mul_comm]
 
+/-- The conjunctive rule is associative. -/
 theorem conj_assoc (m₁ m₂ m₃ : Finset Ω → K) :
     conj (conj m₁ m₂) m₃ = conj m₁ (conj m₂ m₃) :=
   com_injective <| funext fun A => by simp only [com_conj, mul_assoc]
@@ -99,15 +103,18 @@ theorem conj_assoc (m₁ m₂ m₃ : Finset Ω → K) :
 theorem conj_vacuous (m : Finset Ω → K) : conj m (logical univ) = m :=
   com_injective <| funext fun A => by simp [com_conj, com_logical]
 
+/-- Two certainties combine to the certainty of the intersection, which may be empty. -/
 theorem conj_logical (A B : Finset Ω) :
     conj (logical A) (logical B) = (logical (A ∩ B) : Finset Ω → K) :=
   com_injective <| funext fun C => by
     simp only [com_conj, com_logical, subset_inter_iff]
     by_cases hA : C ⊆ A <;> by_cases hB : C ⊆ B <;> simp [hA, hB]
 
+/-- The conjunctive rule multiplies the total masses. -/
 theorem sum_conj (m₁ m₂ : Finset Ω → K) : ∑ A, conj m₁ m₂ A = (∑ A, m₁ A) * ∑ A, m₂ A := by
   rw [← com_empty, com_conj, com_empty, com_empty]
 
+/-- The conflict does not depend on the order of the two mass functions. -/
 theorem conflict_comm (m₁ m₂ : Finset Ω → K) : conflict m₁ m₂ = conflict m₂ m₁ := by
   rw [← conj_empty, conj_comm, conj_empty]
 
@@ -148,6 +155,7 @@ variable [LinearOrder K] [IsStrictOrderedRing K]
 
 section Nonneg
 
+/-- The conjunctive rule gives no negative masses. -/
 theorem conj_nonneg {m₁ m₂ : Finset Ω → K} (h₁ : 0 ≤ m₁) (h₂ : 0 ≤ m₂) : 0 ≤ conj m₁ m₂ :=
   fun _ => sum_nonneg fun p _ => mul_nonneg (h₁ p.1) (h₂ p.2)
 
@@ -288,6 +296,7 @@ probability `ε`. -/
 def zadeh (a b : Ω) (ε : K) (A : Finset Ω) : K :=
   (1 - ε) * logical {a} A + ε * logical {b} A
 
+/-- Each of the two opinions in Zadeh's example is a mass function. -/
 theorem isMass_zadeh (a b : Ω) {ε : K} (h₀ : 0 ≤ ε) (h₁ : ε ≤ 1) : IsMass (zadeh a b ε) where
   nonneg A := add_nonneg
     (mul_nonneg (sub_nonneg.mpr h₁) ((isMass_logical (singleton_nonempty a)).nonneg A))

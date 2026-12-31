@@ -66,6 +66,8 @@ def equalShares [DecidableEq Ω] (B : Finset Ω) (ω : Ω) : K := if ω ∈ B th
 members. -/
 def pignistic [DecidableEq Ω] (m : Finset Ω → K) : Ω → K := allocate equalShares m
 
+/-- The probability of `A` after the masses are handed out: the mass of each set, times the share of
+it that goes to `A`. -/
 theorem prob_allocate (g : Finset Ω → Ω → K) (m : Finset Ω → K) (A : Finset Ω) :
     prob (allocate g m) A = ∑ B, m B * prob (g B) A := by
   simp only [prob, allocate, mul_sum]
@@ -120,6 +122,7 @@ section Dirac
 
 variable [DecidableEq Ω]
 
+/-- Giving each mass to one point is an allocation, if the point lies in the set. -/
 theorem isAllocation_dirac {s : Finset Ω → Ω} (hs : ∀ B, B.Nonempty → s B ∈ B) :
     IsAllocation (dirac s : Finset Ω → Ω → K) := by
   refine fun B hB => ⟨⟨fun ω => ?_, ?_⟩, fun ω hω => ite_eq_right ?_⟩
@@ -226,6 +229,7 @@ theorem credal_vacuous : credal (logical univ : Finset Ω → K) = {p | IsDistri
 
 /-! ### The pignistic distribution -/
 
+/-- The equal division is an allocation. -/
 theorem isAllocation_equalShares : IsAllocation (equalShares : Finset Ω → Ω → K) := by
   refine fun B hB => ⟨⟨fun ω => ?_, ?_⟩, fun ω hω => ite_eq_right hω⟩
   · simp only [Pi.zero_apply, equalShares]
@@ -239,6 +243,7 @@ theorem isAllocation_equalShares : IsAllocation (equalShares : Finset Ω → Ω 
 theorem pignistic_mem_credal (hm : IsMass m) : pignistic m ∈ credal m :=
   allocate_mem_credal hm isAllocation_equalShares
 
+/-- The pignistic distribution is a probability distribution. -/
 theorem isDistribution_pignistic (hm : IsMass m) : IsDistribution (pignistic m) :=
   (pignistic_mem_credal hm).1
 

@@ -194,7 +194,90 @@ example : ¬ Consonant (ofProb ![1 / 2, 1 / 2] : Finset (Fin 2) → ℚ) := by
   unfold Consonant
   decide +kernel
 
+/-- A necessity measure: "0" is necessary to the degree 1/2, and "1" not at all. -/
+example : IsNecessity (fun A : Finset (Fin 2) => if A = univ then (1 : ℚ) else
+    if A = {0} then 1 / 2 else 0) :=
+  ⟨by decide +kernel, by decide +kernel, by decide +kernel⟩
+
+/-- A probability that is not certain is not a necessity measure: the intersection of `{0}` and
+`{1}` has not the lesser one of the probabilities 1/2 and 1/2. For the same reason the possibility
+measure that finds both points fully possible is not a necessity measure. -/
+example : ¬ IsNecessity (prob (![1 / 2, 1 / 2] : Fin 2 → ℚ)) ∧
+    ¬ IsNecessity (possibility (![1, 1] : Fin 2 → ℚ)) := by
+  constructor <;> intro h <;> have := h.inter {0} {1} <;> revert this <;> decide +kernel
+
+/-! ### Handing out the masses -/
+
+/-- The set with both points gives 1/4 to the point 0 and 3/4 to the point 1. The empty set may be
+treated in any way. -/
+example : IsAllocation (fun B : Finset (Fin 2) => if B = univ then ![1 / 4, 3 / 4] else
+    if B = {0} then ![1, 0] else if B = {1} then ![0, 1] else (![5, -7] : Fin 2 → ℚ)) := by
+  intro B
+  revert B
+  have h : ∀ B : Finset (Fin 2), B.Nonempty → (∀ ω, 0 ≤ (if B = univ then ![1 / 4, 3 / 4] else
+      if B = {0} then ![1, 0] else if B = {1} then ![0, 1] else (![5, -7] : Fin 2 → ℚ)) ω) ∧
+      ∑ ω, (if B = univ then ![1 / 4, 3 / 4] else if B = {0} then ![1, 0] else
+        if B = {1} then ![0, 1] else (![5, -7] : Fin 2 → ℚ)) ω = 1 ∧
+      ∀ ω ∉ B, (if B = univ then ![1 / 4, 3 / 4] else if B = {0} then ![1, 0] else
+        if B = {1} then ![0, 1] else (![5, -7] : Fin 2 → ℚ)) ω = 0 := by decide +kernel
+  exact fun B hB => ⟨⟨(h B hB).1, (h B hB).2.1⟩, (h B hB).2.2⟩
+
+/-- Three ways to fail: a mass goes to a point outside of its set, a part of it is lost, or a point
+gets a negative share. -/
+example : ¬ IsAllocation (dirac fun _ => 0 : Finset (Fin 2) → Fin 2 → ℚ) ∧
+    ¬ IsAllocation (fun B ω => if ω ∈ B then 1 / 2 else 0 : Finset (Fin 2) → Fin 2 → ℚ) ∧
+    ¬ IsAllocation (fun B => if B = univ then ![2, -1] else fun ω => if ω ∈ B then 1 else 0 :
+      Finset (Fin 2) → Fin 2 → ℚ) := by
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · have := (h {1} (by decide)).2 0 (by decide)
+    revert this; decide +kernel
+  · have := (h {1} (by decide)).1.sum_eq_one
+    revert this; decide +kernel
+  · have := (h univ (by decide)).1.nonneg 1
+    revert this; decide +kernel
+
+/-- Ellsberg's urn: one third of the balls are red (0), the others are black (1) or yellow (2). -/
+def ellsberg (A : Finset (Fin 3)) : ℚ := if A = {0} then 1 / 3 else if A = {1, 2} then 2 / 3 else 0
+
+/-- In this urn the mass 2/3 of "black or yellow" can go to black or to yellow. This gives the
+two extreme distributions of the credal set. The equal division is in the middle. -/
+example : allocate (dirac fun B => if B = {0} then 0 else 1) ellsberg = ![1 / 3, 2 / 3, 0] ∧
+    allocate (dirac fun B => if B = {0} then 0 else 2) ellsberg = ![1 / 3, 0, 2 / 3] ∧
+    allocate equalShares ellsberg = ![1 / 3, 1 / 3, 1 / 3] := by decide +kernel
+
 /-! ### Ranking functions -/
+
+/-- The laws of ranking functions hold for the function that rules out nothing but the empty
+proposition. This is the ranking with rank 0 for all worlds. -/
+example : IsRankingFunction (fun A : Set ℕ => open Classical in if A = ∅ then ⊤ else 0) ∧
+    (fun A : Set ℕ => open Classical in if A = ∅ then ⊤ else 0) = rank (fun _ : ℕ => 0) := by
+  constructor
+  · refine ⟨by simp, by simp, fun A B => ?_⟩
+    by_cases hA : A = ∅ <;> by_cases hB : B = ∅ <;> simp [hA, hB]
+  · ext1 A
+    rcases A.eq_empty_or_nonempty with rfl | ⟨w, hw⟩
+    · simp
+    · rw [ite_eq_right (Set.nonempty_of_mem hw).ne_empty]
+      exact (nonpos_iff_eq_zero.1 (rank_le (κ := fun _ : ℕ => 0) hw)).symm
+
+/-- Each of the three laws can fail alone: with rank 1 for everything the certain proposition is
+disbelieved; with rank 0 for everything the empty proposition is not; and if only the certain
+proposition has rank 0, a disjunction can have a lesser rank than both of its parts. -/
+example : ¬ IsRankingFunction (fun A : Set (Fin 2) => open Classical in if A = ∅ then ⊤ else 1) ∧
+    ¬ IsRankingFunction (fun _ : Set (Fin 2) => 0) ∧
+    ¬ IsRankingFunction (fun A : Set (Fin 2) => open Classical in
+      if A = ∅ then ⊤ else if A = Set.univ then 0 else 1) := by
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · have := h.univ
+    simp at this
+  · exact ENat.zero_ne_top h.empty
+  · have := h.union {0} {1}
+    have h₁ : ({0} ∪ {1} : Set (Fin 2)) = Set.univ := by ext w; fin_cases w <;> simp
+    have h₂ : ({0} : Set (Fin 2)) ≠ Set.univ := fun h => by
+      simpa using (h ▸ Set.mem_univ 1 : (1 : Fin 2) ∈ ({0} : Set (Fin 2)))
+    have h₃ : ({1} : Set (Fin 2)) ≠ Set.univ := fun h => by
+      simpa using (h ▸ Set.mem_univ 0 : (0 : Fin 2) ∈ ({1} : Set (Fin 2)))
+    simp [h₁, h₂, h₃] at this
 
 /-- Not everything can be disbelieved. -/
 example : ¬ IsRanking (fun _ : Fin 2 => 1) := fun ⟨_, h⟩ => one_ne_zero h
